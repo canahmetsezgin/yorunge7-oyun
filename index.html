@@ -1853,7 +1853,7 @@ function stSweepTex(){if(STSWEEP)return STSWEEP;const S2=256,c=document.createEl
   for(let i=0;i<N;i++){const a0=-span*(1-i/N),a1=-span*(1-(i+1)/N);g.fillStyle=`rgba(255,255,255,${Math.pow(i/N,2.2)*.55})`;g.beginPath();g.moveTo(S2/2,S2/2);g.arc(S2/2,S2/2,S2/2,a0,a1+.01);g.closePath();g.fill();}
   STSWEEP=new THREE.CanvasTexture(c);return STSWEEP;}
 function stationFx(g,f){
-  const R=BASE.r,lowFx=(typeof PM!=='undefined'&&PM==='low'),ADDm=(typeof ADD!=='undefined')?ADD:{blending:THREE.AdditiveBlending};
+  const R=BASE.r*1.5,lowFx=(typeof PM!=='undefined'&&PM==='low'),ADDm=(typeof ADD!=='undefined')?ADD:{blending:THREE.AdditiveBlending};
   const hex=new THREE.Mesh(new THREE.CircleGeometry(R,64),new THREE.MeshBasicMaterial(Object.assign({map:stHexTex(),color:f.col,transparent:true,opacity:.5,depthWrite:false},ADDm)));hex.rotation.x=-Math.PI/2;hex.position.y=-.5;g.add(hex);
   let sweep=null;if(!lowFx){sweep=new THREE.Mesh(new THREE.CircleGeometry(R,48),new THREE.MeshBasicMaterial(Object.assign({map:stSweepTex(),color:f.col,transparent:true,opacity:.55,depthWrite:false},ADDm)));sweep.rotation.x=-Math.PI/2;sweep.position.y=-.2;g.add(sweep);}
   // dönen işaret çizgileri
@@ -1883,8 +1883,8 @@ function buildStation(){
   const f=FAC[S.fac],g=new THREE.Group();g.position.set(BASE.x,0,BASE.y);
   const metal=new THREE.MeshStandardMaterial({color:'#25304a',metalness:.8,roughness:.35});
   const glow=stdMat(f.col,.9,{flatShading:false});
-  const zone=new THREE.Mesh(new THREE.CircleGeometry(BASE.r,96),new THREE.MeshBasicMaterial({color:f.col,transparent:true,opacity:.05,depthWrite:false}));zone.rotation.x=-Math.PI/2;zone.position.y=-1;g.add(zone);
-  const edge=new THREE.Mesh(new THREE.RingGeometry(BASE.r-4,BASE.r,128),new THREE.MeshBasicMaterial({color:f.col,transparent:true,opacity:.3,side:THREE.DoubleSide}));edge.rotation.x=-Math.PI/2;g.add(edge);
+  const zone=new THREE.Mesh(new THREE.CircleGeometry(BASE.r*1.5,96),new THREE.MeshBasicMaterial({color:f.col,transparent:true,opacity:.05,depthWrite:false}));zone.rotation.x=-Math.PI/2;zone.position.y=-1;g.add(zone);
+  const edge=new THREE.Mesh(new THREE.RingGeometry(BASE.r*1.5-5,BASE.r*1.5,128),new THREE.MeshBasicMaterial({color:f.col,transparent:true,opacity:.3,side:THREE.DoubleSide}));edge.rotation.x=-Math.PI/2;g.add(edge);
   const rot=new THREE.Group();g.add(rot);
   try{stationFx(g,f);}catch(e){console.warn('station fx',e);}
   if(STGLB){
