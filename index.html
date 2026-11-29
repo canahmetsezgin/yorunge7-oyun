@@ -1402,7 +1402,17 @@ function makeWormGLB(e){
   const halo=glowSprite(coreCol,S*1.5,.85);halo.position.copy(core.position);spin.add(halo);
   e.spinMode='roll';e.core=core;e.coreHalo=halo;g.scale.setScalar(VS*(e.sc||1));e.mesh=g;e.spinG=spin;e.mats=mats;e.baseEI=mats.map(x=>x.emissiveIntensity);scene.add(g);
 }
-let MZGLB=null,KBGLB=null,DKGLB=null,KRGLB=null;
+let MZGLB=null,KBGLB=null,DKGLB=null,KRGLB=null,NKGLB=null;
+function makeDartGLB(e){
+  const t=e.t,g=new THREE.Group(),spin=new THREE.Group();g.add(spin);const mats=[];
+  const S=t.r*1.3,em=e.tier==='u'?'#ff8a7a':e.tier==='b'?'#ffe0b0':'#ff7ae0',cc=e.tier==='u'?'#ff6a5a':e.tier==='b'?'#ffd36a':'#ff7ae0';
+  const m=NKGLB.clone(true);
+  m.traverse(o=>{if(o.isMesh){o.material=o.material.clone();o.material.userData={};if(e.tier==='u')o.material.color=new THREE.Color('#ffb0a0');else if(e.tier==='b')o.material.color=new THREE.Color('#ffe6b0');o.material.emissive=new THREE.Color(em);o.material.emissiveIntensity=.03;o.material.envMapIntensity=.4;mats.push(o.material);}});
+  m.scale.setScalar(S);spin.add(m);
+  const halo=glowSprite(cc,S*1.0,.06);halo.position.set(S*.1,S*.1,0);spin.add(halo);
+  const tail=glowSprite(cc,S*.5,.2);tail.position.set(-S*.95,0,0);spin.add(tail);
+  e.pulse=halo;e.spinMode='none';g.scale.setScalar(VS*(e.sc||1));e.mesh=g;e.spinG=spin;e.mats=mats;e.baseEI=mats.map(x=>x.emissiveIntensity);scene.add(g);
+}
 function makeSpearGLB(e){
   const t=e.t,g=new THREE.Group(),spin=new THREE.Group();g.add(spin);const mats=[];
   const S=t.r*1.15*1.05,em=e.tier==='u'?'#ff8a7a':e.tier==='b'?'#ffe0b0':'#59f0c0',cc=e.tier==='u'?'#ff6a5a':e.tier==='b'?'#ffd36a':'#4eeac0';
@@ -1453,6 +1463,7 @@ function makeEnemy(e){const K=e.t.like||e.k;
   if(K==='rakip'){makePilotEnemy(e);return;}
   if(K==='diken'&&DKGLB){makeSpikeGLB(e);return;}
   if(K==='korsan'&&KRGLB){makeRaiderGLB(e);return;}
+  if(e.k==='nokta'&&NKGLB){makeDartGLB(e);return;}
   if(K==='mizrak'&&MZGLB){makeSpearGLB(e);return;}
   if(K==='kabuk'&&KBGLB){makeShellGLB(e);return;}
   if(K==='bocek'&&BUGGLB){makeBugGLB(e);return;}
@@ -3467,10 +3478,11 @@ y7Load('ore',true).then(g=>{const base=g.children[0].material;
 let DRLOAD=false;function loadDrone(){if(DRLOAD)return;DRLOAD=true;y7Load('dron',true).then(g=>{DRGLB=g;drones.forEach(d=>scene.remove(d));drones.length=0;}).catch(e=>{DRLOAD=false;console.warn('dron model',e);});}
 const loadPortal=()=>y7Load('portal',true).then(g=>{PTGLB=g;if(S.fac)portals.forEach(p=>{sectorGroup.remove(p.mesh);disposeTree(p.mesh);buildPortal(p);});}).catch(e=>console.warn('portal model',e));
 const loadStation=()=>y7Load('station',true).then(g=>{STGLB=g;if(S.fac&&curMap.base&&station){sectorGroup.remove(station);disposeTree(station);station=buildStation();}}).catch(e=>console.warn('station model',e));
+const loadNokta=()=>y7Load('nokta',false).then(g=>{NKGLB=g;if(S.fac)refreshBugs('nokta');}).catch(e=>console.warn('nokta model',e));
 function loadBig(){const first=curMap&&curMap.base?[loadStation,loadPortal]:[loadPortal,loadStation];return first[0]().then(first[1]).then(()=>{const el=$('bgLoad');if(el)el.hidden=true;});}
 setInterval(()=>{if(S.fac)save();},5000);
 const ldTimeout=setTimeout(()=>finishLoading(true),45000);
-Promise.allSettled(ldJobs).then(r=>{clearTimeout(ldTimeout);finishLoading(r.some(x=>x.status==='rejected'));loadBig();});
+Promise.allSettled(ldJobs).then(r=>{clearTimeout(ldTimeout);finishLoading(r.some(x=>x.status==='rejected'));loadNokta();loadBig();});
 curMap=MAPS['K-1'];buildNebula();showAuth();
 requestAnimationFrame(frame);
 // ---- sektöre git (otopilot) ----
